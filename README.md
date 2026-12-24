@@ -16,18 +16,30 @@ This repository serves as the open-source prototype implementation and empirical
    - **Tier 2 (Moderate Risk — Automatic Initiation + Owner Acknowledgment):** Redirect user cohorts, disable faulty SDK integrations, adjust dependency parameters.
    - **Tier 3 (High Risk — Explicit Human Governance):** Require engineering, security, and business sign-off before restricting payment-routing logic or regulated clinical workflows.
 
-## Planned Modules & Cross-Platform Contracts
+## Implemented Modules & Cross-Platform Contracts
 
-- `control-plane/` — Platform-agnostic telemetry normalizer, `[0, 1]` risk scorer, progressive delivery state machine, MASVS/SSDF policy gate, and 3-tier recovery controller with immutable audit records.
-- `benchmarks/` — Controlled comparative simulation harness measuring **Conventional Fixed-Schedule Staged Rollout** vs. **Autonomous Telemetry-Governed Control Plane** across:
+- `control_plane/` (`models.py`, `engine.py`, `__init__.py`) — Platform-agnostic telemetry normalizer, `[0, 1]` `RiskScorer`, progressive delivery stage machine (`ReleaseControlPlane`), OWASP MASVS/NIST SSDF `SecurityGate`, `FlagGovernanceValidator`, bounded 3-tier `RecoveryController`, and SHA-256 hash-chained `AuditLog`.
+- `benchmarks/comparative_eval.py` — Controlled comparative simulation harness measuring **Conventional Fixed-Schedule Staged Rollout** vs. **Autonomous Telemetry-Governed Control Plane** across:
   - Mean Time to Detect (**MTTD**)
   - Mean Time to Contain (**MTTC**)
   - **Exposure Before Containment** (% of user base affected prior to intervention)
   - **Crash-Free Session Rate**
-  - **API & Transaction Success Rate**
+  - **Transaction Success Rate**
   - **Binary-Free Rollback Effectiveness** (incidents contained without a new app-store submission)
-  - **Feature Flag Compliance** & **Security Detection Effectiveness**
-- `clients/` — Thin cross-platform integration contracts & adapters for **Android (Kotlin)**, **iOS (Swift)**, **Flutter (Dart)**, and **React Native (TypeScript)**.
+- `tests/test_control_plane.py` — Unit test suite verifying progressive rollout, critical OWASP MASVS halts, Tier 3 multi-role approvals, feature-flag expiration governance, and audit-chain integrity.
+- `clients/` — Cross-platform integration contracts for **Android (Kotlin)** (`clients/android/ReleaseControlPlaneClient.kt`), **iOS (Swift)** (`clients/ios/ReleaseControlPlaneClient.swift`), **Flutter (Dart)** (`clients/flutter/release_control_plane_client.dart`), and **React Native (TypeScript)** (`clients/react-native/releaseControlPlaneClient.ts`).
+- `.github/workflows/ci.yml` — GitHub Actions CI running the unit test suite and comparative evaluation benchmark on every push and pull request.
+
+## Quick Start
+
+Requires Python 3.12+ (standard library only, zero external runtime dependencies).
+
+```sh
+git clone https://github.com/VamsiKrishna-Minnakanti/mobile-release-control-plane.git
+cd mobile-release-control-plane
+python3 -m unittest discover -s tests -v
+python3 benchmarks/comparative_eval.py
+```
 
 ## Companion Repositories
 
@@ -37,4 +49,4 @@ This repository serves as the open-source prototype implementation and empirical
 
 ## Status
 
-Initial repository setup and architecture specification complete. Next milestones: core control-plane engine, deterministic comparative benchmark suite (run via GitHub Actions CI), and cross-platform client adapters (`Android`, `iOS`, `Flutter`, `React Native`).
+Core control-plane engine (`control_plane/`), deterministic comparative benchmark harness (`benchmarks/comparative_eval.py`), unit test suite (`tests/test_control_plane.py`), cross-platform client contracts (`clients/` for Android, iOS, Flutter, and React Native), and GitHub Actions CI are implemented and active on `main`.
